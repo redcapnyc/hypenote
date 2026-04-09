@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You have a HypeNote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #534AB7;
+      --purple-light: #EEEDFE;
+      --purple-dark: #3C3489;
+      --teal: #0F6E56;
+      --teal-light: #E1F5EE;
+      --teal-dark: #085041;
+      --text: #1a1a18;
+      --text-2: #6b6b66;
+      --text-3: #9e9d97;
+      --border: rgba(0,0,0,0.1);
+      --border-mid: rgba(0,0,0,0.15);
+      --bg: #fafaf8;
+      --bg-2: #f4f3ef;
+      --white: #ffffff;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px;
+      color: var(--text-3);
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .view { display: none; flex-direction: column; align-items: center; gap: 1.25rem; width: 100%; max-width: 390px; }
+    .view.active { display: flex; }
+
+    .from-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--white);
+      border: 0.5px solid var(--border-mid);
+      border-radius: 999px;
+      padding: 6px 16px 6px 8px;
+    }
+    .from-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--purple-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 500; color: var(--purple-dark);
+      flex-shrink: 0;
+    }
+    .from-text { font-size: 13px; color: var(--text-2); }
+    .from-text strong { color: var(--text); font-weight: 500; }
+
+    .icon-circle {
+      width: 76px; height: 76px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-locked { background: var(--purple-light); }
+    .icon-unlocked { background: var(--teal-light); }
+
+    .headline {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .occasion-pill {
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      font-size: 13px; font-weight: 500;
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+    .recorded-on { font-size: 12px; color: var(--text-3); }
+
+    .subline { font-size: 14px; color: var(--text-2); text-align: center; line-height: 1.6; max-width: 280px; }
+
+    /* Countdown */
+    .countdown-wrap { display: flex; gap: 10px; justify-content: center; }
+    .cd-block { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .cd-num {
+      font-size: 36px; font-weight: 500; color: var(--text);
+      font-variant-numeric: tabular-nums;
+      min-width: 56px; text-align: center;
+      background: var(--white);
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+      line-height: 1;
+    }
+    .cd-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+    .cd-sep { font-size: 28px; font-weight: 300; color: var(--text-3); align-self: flex-start; margin-top: 14px; }
+
+    /* Player */
+    .player-card {
+      width: 100%;
+      background: var(--white);
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1.25rem;
+    }
+    .big-play {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: var(--purple);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .big-play:hover { opacity: 0.9; }
+    .big-play:active { transform: scale(0.94); }
+    .play-tri {
+      width: 0; height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-left: 20px solid var(--purple-light);
+      margin-left: 4px;
+    }
+    .pause-bars { display: flex; gap: 6px; align-items: center; }
+    .pause-bar { width: 5px; height: 20px; background: var(--purple-light); border-radius: 2px; }
+
+    .waveform-wrap { display: flex; align-items: center; gap: 2px; height: 44px; width: 100%; }
+    .wp-bar { flex: 1; border-radius: 2px; background: var(--bg-2); min-height: 4px; transition: background 0.08s; }
+    .wp-bar.played { background: var(--purple); }
+
+    .time-row { display: flex; justify-content: space-between; width: 100%; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+    /* Continue button — hidden until note finishes */
+    .continue-btn {
+      width: 100%; padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--purple);
+      color: var(--purple-light);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 500;
+      border: none; cursor: pointer;
+      opacity: 0; pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .continue-btn.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    /* Thanks screen */
+    .thanks-detail {
+      font-size: 15px; color: var(--text-2);
+      text-align: center; line-height: 1.7;
+      max-width: 300px;
+    }
+    .thanks-detail strong { color: var(--text); font-weight: 500; }
+
+    .replay-row {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%;
+      background: var(--white);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+    .small-play {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--purple-light);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .small-play-tri {
+      width: 0; height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 12px solid var(--purple);
+      margin-left: 2px;
+    }
+    .replay-label { font-size: 13px; color: var(--text-2); }
+
+    .divider { width: 100%; height: 0.5px; background: var(--border); }
+
+    .cta-section { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; }
+    .cta-section p { font-size: 13px; color: var(--text-3); line-height: 1.6; max-width: 240px; }
+    .cta-btn {
+      width: 100%; padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--purple);
+      color: var(--purple-light);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 500;
+      border: none; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .cta-btn:hover { opacity: 0.9; }
+    .cta-btn:active { transform: scale(0.98); }
+    .not-now {
+      font-size: 12px; color: var(--text-3);
+      background: none; border: none; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="logo">HypeNote</div>
+
+  <!-- ── LOCKED VIEW ─────────────────────────────────── -->
+  <div class="view active" id="view-locked">
+    <div class="from-chip">
+      <div class="from-avatar" id="locked-avatar">SJ</div>
+      <div class="from-text">A HypeNote from <strong id="locked-sender">Scotty</strong></div>
+    </div>
+    <div class="icon-circle icon-locked">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <rect x="7" y="16" width="20" height="14" rx="3.5" fill="#534AB7"/>
+        <path d="M12 16v-5a5 5 0 0110 0v5" stroke="#534AB7" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="17" cy="22" r="2.5" fill="#EEEDFE"/>
+      </svg>
+    </div>
+    <div class="headline">Something's waiting<br>for you</div>
+    <div class="occasion-pill" id="locked-occasion">Job interview eve</div>
+    <div class="recorded-on" id="locked-recorded">Recorded April 5, 2026</div>
+    <div class="subline">Unlocks in:</div>
+    <div class="countdown-wrap">
+      <div class="cd-block"><div class="cd-num" id="cd-d">00</div><div class="cd-label">days</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-h">00</div><div class="cd-label">hours</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-m">00</div><div class="cd-label">mins</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-s">00</div><div class="cd-label">secs</div></div>
+    </div>
+    <div class="subline" style="font-size:13px;">We'll text you the moment it unlocks.</div>
+  </div>
+
+  <!-- ── UNLOCKED VIEW ───────────────────────────────── -->
+  <div class="view" id="view-unlocked">
+    <div class="from-chip">
+      <div class="from-avatar" id="unlocked-avatar">SJ</div>
+      <div class="from-text">A HypeNote from <strong id="unlocked-sender">Scotty</strong></div>
+    </div>
+    <div class="icon-circle icon-unlocked">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <rect x="7" y="16" width="20" height="14" rx="3.5" fill="#0F6E56"/>
+        <path d="M12 16v-5a5 5 0 0110 0" stroke="#0F6E56" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="17" cy="22" r="2.5" fill="#E1F5EE"/>
+      </svg>
+    </div>
+    <div class="headline">Your HypeNote<br>is here</div>
+    <div class="occasion-pill" id="unlocked-occasion">Job interview eve</div>
+    <div class="recorded-on" id="unlocked-recorded">Recorded April 5, 2026</div>
+    <div class="player-card">
+      <button class="big-play" id="play-btn" onclick="togglePlay()">
+        <div class="play-tri" id="play-icon"></div>
+      </button>
+      <div class="waveform-wrap" id="waveform-wrap"></div>
+      <div class="time-row">
+        <span id="time-current">0:00</span>
+        <span id="time-total">0:00</span>
+      </div>
+    </div>
+    <button class="continue-btn" id="continue-btn" onclick="goToThanks()">Continue →</button>
+  </div>
+
+  <!-- ── THANKS VIEW ─────────────────────────────────── -->
+  <div class="view" id="view-thanks">
+    <div class="from-chip">
+      <div class="from-avatar" id="thanks-avatar">SJ</div>
+      <div class="from-text">A HypeNote from <strong id="thanks-sender">Scotty</strong></div>
+    </div>
+    <div class="icon-circle icon-unlocked">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <rect x="7" y="16" width="20" height="14" rx="3.5" fill="#0F6E56"/>
+        <path d="M12 16v-5a5 5 0 0110 0" stroke="#0F6E56" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="17" cy="22" r="2.5" fill="#E1F5EE"/>
+      </svg>
+    </div>
+    <div class="headline">Thanks for<br>listening</div>
+    <div class="thanks-detail" id="thanks-detail">
+      <strong>Scotty</strong> recorded this on <strong>April 5, 2026</strong> —<br>four days before you needed to hear it.
+    </div>
+    <div class="replay-row">
+      <button class="small-play" onclick="replayAudio()">
+        <div class="small-play-tri"></div>
+      </button>
+      <span class="replay-label" id="replay-label">Play again · 0:00</span>
+    </div>
+    <div class="divider"></div>
+    <div class="cta-section">
+      <p>Someone in your life deserves a HypeNote too.</p>
+      <button class="cta-btn" onclick="window.location.href='/'">Send a HypeNote →</button>
+      <button class="not-now" onclick="this.closest('.cta-section').style.display='none'">Not now</button>
+    </div>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────
+    // CONFIG — tomorrow these values come from your Supabase query
+    // using the note ID from the URL: e.g. hypenote.app/n/abc123
+    // ─────────────────────────────────────────────────────────────
+    const NOTE = {
+      senderName:    'Scotty',
+      senderInitials:'SJ',
+      occasion:      'Job interview eve',
+      recordedAt:    new Date('2026-04-05'),
+      unlockAt:      new Date(Date.now() + 2 * 86400000 + 14 * 3600000), // demo: 2d 14h from now
+      audioUrl:      null,   // TODO: fill from Supabase signed URL
+      durationSecs:  28,     // TODO: fill from DB
+    };
+
+    // ─── Hydrate sender info across all views ────────────────────
+    ['locked','unlocked','thanks'].forEach(v => {
+      const av = document.getElementById(v+'-avatar');
+      const sn = document.getElementById(v+'-sender');
+      if (av) av.textContent = NOTE.senderInitials;
+      if (sn) sn.textContent = NOTE.senderName;
+    });
+    const recordedStr = NOTE.recordedAt.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+    document.getElementById('locked-occasion').textContent    = NOTE.occasion;
+    document.getElementById('locked-recorded').textContent    = 'Recorded ' + recordedStr;
+    document.getElementById('unlocked-occasion').textContent  = NOTE.occasion;
+    document.getElementById('unlocked-recorded').textContent  = 'Recorded ' + recordedStr;
+
+    // ─── Thanks detail ───────────────────────────────────────────
+    const now = new Date();
+    const daysDiff = Math.round((now - NOTE.recordedAt) / 86400000);
+    const dayWord = daysDiff === 1 ? 'one day' : daysDiff + ' days';
+    document.getElementById('thanks-detail').innerHTML =
+      `<strong>${NOTE.senderName}</strong> recorded this on <strong>${recordedStr}</strong> —<br>${dayWord} before you needed to hear it.`;
+    document.getElementById('replay-label').textContent = 'Play again · ' + fmt(NOTE.durationSecs);
+    document.getElementById('time-total').textContent = fmt(NOTE.durationSecs);
+
+    // ─── Determine locked vs unlocked ───────────────────────────
+    function fmt(s) { return Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0'); }
+
+    if (new Date() >= NOTE.unlockAt) {
+      showUnlocked();
+    } else {
+      showLocked();
+    }
+
+    function showLocked() {
+      setView('view-locked');
+      startCountdown();
+    }
+    function showUnlocked() {
+      setView('view-unlocked');
+      buildWaveform();
+      // TODO: load real audio
+      // if (NOTE.audioUrl) { audioEl = new Audio(NOTE.audioUrl); audioEl.onended = onEnded; }
+    }
+    function setView(id) {
+      ['view-locked','view-unlocked','view-thanks'].forEach(v =>
+        document.getElementById(v).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // ─── Countdown ───────────────────────────────────────────────
+    function startCountdown() {
+      function tick() {
+        const diff = Math.max(0, NOTE.unlockAt - new Date());
+        document.getElementById('cd-d').textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
+        document.getElementById('cd-h').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+        document.getElementById('cd-m').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+        document.getElementById('cd-s').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+        if (diff <= 0) { clearInterval(timer); showUnlocked(); }
+      }
+      tick();
+      const timer = setInterval(tick, 1000);
+    }
+
+    // ─── Waveform ────────────────────────────────────────────────
+    const barHeights = [12,18,28,22,32,20,36,24,30,16,38,20,28,34,18,26,32,22,36,16,30,24,20,32,18,28,22,36,14,24,32,20,28,36,18,24,30,16,22,28];
+    function buildWaveform() {
+      const el = document.getElementById('waveform-wrap');
+      el.innerHTML = '';
+      barHeights.forEach((h, i) => {
+        const b = document.createElement('div');
+        b.className = 'wp-bar';
+        b.id = 'wpb-' + i;
+        b.style.height = h + 'px';
+        el.appendChild(b);
+      });
+    }
+
+    // ─── Playback (simulated — wires to real audio tomorrow) ─────
+    let isPlaying = false, playInterval = null, playSeconds = 0, audioEl = null;
+
+    function togglePlay() {
+      if (isPlaying) { pausePlay(); return; }
+      startPlay();
+    }
+
+    function startPlay() {
+      isPlaying = true;
+      const icon = document.getElementById('play-icon');
+      icon.className = '';
+      icon.innerHTML = '<div class="pause-bars"><div class="pause-bar"></div><div class="pause-bar"></div></div>';
+      if (audioEl) audioEl.play();
+      playInterval = setInterval(() => {
+        playSeconds++;
+        const idx = Math.floor((playSeconds / NOTE.durationSecs) * barHeights.length);
+        barHeights.forEach((_, i) => {
+          const b = document.getElementById('wpb-'+i);
+          if (b) b.classList.toggle('played', i < idx);
+        });
+        document.getElementById('time-current').textContent = fmt(playSeconds);
+        if (playSeconds >= NOTE.durationSecs) { clearInterval(playInterval); onEnded(); }
+      }, 1000);
+    }
+
+    function pausePlay() {
+      isPlaying = false;
+      clearInterval(playInterval);
+      if (audioEl) audioEl.pause();
+      const icon = document.getElementById('play-icon');
+      icon.className = 'play-tri';
+      icon.innerHTML = '';
+    }
+
+    function onEnded() {
+      isPlaying = false;
+      const icon = document.getElementById('play-icon');
+      icon.className = 'play-tri';
+      icon.innerHTML = '';
+      document.getElementById('continue-btn').classList.add('visible');
+    }
+
+    function replayAudio() {
+      playSeconds = 0;
+      document.getElementById('time-current').textContent = '0:00';
+      barHeights.forEach((_, i) => {
+        const b = document.getElementById('wpb-'+i);
+        if (b) b.classList.remove('played');
+      });
+      if (audioEl) { audioEl.currentTime = 0; }
+      startPlay();
+    }
+
+    function goToThanks() { setView('view-thanks'); }
+  </script>
+</body>
+</html>
